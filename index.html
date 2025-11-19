@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Welcome to South · Explorer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* ---------- Base ---------- */
+    body {
+      overflow-x: hidden;
+      user-select: none;
+      font-family: "Prompt", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+    html, body { height: 100%; touch-action: pan-y; }
+
+    /* ---------- South Explorer styles ---------- */
+    .pill { transition: all .2s ease; }
+    .pill:hover { transform: translateX(4px); }
+    .fade-enter { opacity: 0; transform: translateY(6px) scale(0.99); }
+    .fade-enter-active { opacity: 1; transform: translateY(0) scale(1); transition: all .35s ease; }
+    .img-fallback { background: linear-gradient(135deg,#e0f2fe,#fce7f3); }
+
+    /* ---------- Side menu styles ---------- */
+    #menuButton {
+      background: linear-gradient(135deg, #3b82f6, #06b6d4);
+      box-shadow: 0 8px 20px rgba(59, 130, 246, 0.35);
+      backdrop-filter: blur(4px);
+      border: 2px solid rgba(255,255,255,0.4);
+      transition: all 0.3s ease;
+    }
+    #menuButton:hover {
+      background: linear-gradient(135deg, #2563eb, #0891b2);
+      transform: scale(1.05);
+      box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+    }
+    #menuButton:active { transform: scale(0.98); }
+
+    #sideMenu {
+      background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(230,245,255,0.95));
+      box-shadow: 4px 0 25px rgba(59,130,246,0.2);
+      border-right: 3px solid rgba(37,99,235,0.15);
+      overscroll-behavior: contain;
+    }
+
+    .menu-link {
+      position: relative;
+      padding: 6px 0;
+      overflow: hidden;
+      transition: color 0.3s ease;
+    }
+    .menu-link::before {
+      content: '';
+      position: absolute; bottom: 0; left: -100%;
+      width: 100%; height: 3px;
+      background: linear-gradient(90deg, #3b82f6, #06b6d4);
+      transition: left 0.3s ease;
+    }
+    .menu-link:hover::before { left: 0; }
+    .menu-link:hover { color: #0ea5e9; font-weight: 600; }
+
+    #overlay { animation: fadeIn 0.3s ease forwards; }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+    /* รูปภาพทั่วไปให้ดูสดขึ้นเล็กน้อย */
+    img { filter: brightness(0.98); transition: all 0.4s ease; }
+    img:hover { filter: brightness(1.06) saturate(1.1); }
+
+    /* ============ HERO: “Welcome to South / ยินดีต้อนรับเข้าสู่ภาคใต้” ============ */
+    .hero-banner{
+      position: relative;
+      padding: 3.5rem 1rem 2.75rem;
+      border-radius: 1.5rem;
+      overflow: hidden;
+      background: radial-gradient(1200px 500px at 10% 0%, rgba(59,130,246,.15), transparent 60%),
+                  radial-gradient(900px 450px at 90% 0%, rgba(236,72,153,.15), transparent 60%),
+                  linear-gradient(180deg, rgba(255,255,255,.65), rgba(250,250,250,.35));
+      border: 1px solid rgba(148,163,184,.35);
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 35px rgba(2,6,23,.08);
+    }
+    .hero-banner::before, .hero-banner::after{
+      content:""; position:absolute; inset:-20%;
+      background: radial-gradient(closest-side, rgba(56,189,248,.18), transparent 70%);
+      animation: float 18s ease-in-out infinite;
+      transform: translate3d(0,0,0);
+      filter: blur(20px);
+    }
+    .hero-banner::after{
+      background: radial-gradient(closest-side, rgba(168,85,247,.18), transparent 70%);
+      animation-duration: 22s;
+      animation-delay: -6s;
+    }
+    @keyframes float{
+      0%,100%{ transform: translate3d(0,0,0) rotate(0deg); }
+      50%{ transform: translate3d(8%,6%,0) rotate(8deg); }
+    }
+
+    .title-en, .title-th{
+      --tw-shadow-color: rgba(15,23,42,.45);
+      text-shadow: 0 6px 14px var(--tw-shadow-color);
+      letter-spacing: .5px;
+      line-height: 1.05;
+    }
+    .title-en{
+      font-weight: 900;
+      font-size: clamp(28px, 5vw, 56px);
+      background: linear-gradient(90deg,#22d3ee,#60a5fa,#a78bfa,#f472b6,#22d3ee);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: hueShift 8s linear infinite;
+      filter: drop-shadow(0 2px 0 rgba(255,255,255,.45));
+    }
+    .title-th{
+      margin-top: .35rem;
+      font-weight: 800;
+      font-size: clamp(22px, 4.2vw, 44px);
+      background: linear-gradient(90deg,#0ea5e9,#22c55e,#f59e0b,#ef4444,#0ea5e9);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: hueShift 10s linear infinite reverse;
+      filter: drop-shadow(0 2px 0 rgba(255,255,255,.35));
+    }
+    @keyframes hueShift{
+      to{ background-position: 300% 0; }
+    }
+
+    .hero-underline{
+      margin-top: 12px; height: 5px; width: 160px; border-radius: 9999px; position: relative;
+      background: linear-gradient(90deg,#38bdf8,#34d399,#f59e0b,#f472b6,#60a5fa);
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(2,132,199,.28);
+    }
+    .hero-underline::after{
+      content:""; position:absolute; inset:0; width: 45%;
+      background: linear-gradient(90deg,rgba(255,255,255,.0),rgba(255,255,255,.65),rgba(255,255,255,0));
+      transform: translateX(-100%); animation: run 2.2s ease-in-out infinite;
+    }
+    @keyframes run{ 0%{transform:translateX(-100%)} 60%{transform:translateX(180%)} 100%{transform:translateX(180%)} }
+
+    .hero-note{
+      margin-top: .65rem;
+      color: #475569; font-size: .95rem;
+      text-shadow: 0 1px 0 rgba(255,255,255,.7);
+    }
+  </style>
+</head>
+
+<body class="bg-gradient-to-b from-blue-50 to-purple-100 min-h-screen text-gray-800 relative">
+
+  <!-- ☰ ปุ่มเมนู (ลากได้) -->
+  <button id="menuButton"
+    class="fixed top-4 left-4 z-50 text-white px-4 py-2 rounded-full cursor-grab active:cursor-grabbing flex items-center space-x-2">
+    <span class="text-xl">☰</span>
+    <span class="font-semibold tracking-wide text-white">MENU</span>
+  </button>
+
+  <!-- ฉากหลังเมนู -->
+  <div id="overlay"
+    class="fixed inset-0 bg-black/30 backdrop-blur-sm z-30 hidden transition-opacity duration-300"></div>
+
+  <!-- แถบเมนูด้านซ้าย -->
+  <nav id="sideMenu"
+    class="fixed top-0 left-0 h-full w-64 overflow-y-auto transform -translate-x-full transition-transform duration-500 ease-in-out z-40 rounded-r-2xl">
+    <div class="p-6 space-y-4 max-h-screen">
+      <h2 class="text-xl font-bold text-blue-800 border-b pb-2">เมนูหลัก</h2>
+      <a href="#top" class="block text-blue-700 menu-link">🏠 HOME</a>
+      <a href="#explorer" class="block text-blue-700 menu-link">🗺️ SOUTH EXPLORER</a>
+      <a href="#gallery" class="block text-blue-700 menu-link">📷 GALLERY</a>
+      <a href="https://www.facebook.com/oc.aj.2024/" target="_blank" class="block text-blue-700 menu-link">📘 Facebook</a>
+      <a href="mailto:loolook66@gmail.com" class="block text-blue-700 menu-link">✉️ Email</a>
+    </div>
+  </nav>
+
+  <!-- ================= HERO (แทน marquee เดิม) ================= -->
+  <section id="top" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+    <div class="hero-banner">
+      <div class="text-center">
+        <h1 class="title-en">Welcome to South</h1>
+        <h2 class="title-th">ยินดีต้อนรับเข้าสู่ภาคใต้</h2>
+        <div class="hero-underline mx-auto"></div>
+        <p class="hero-note">เลือกจังหวัดที่อยากรู้จัก แล้วออกสำรวจกันเลย!</p>
+      </div>
+    </div>
+  </section>
+
+  <hr class="border-gray-300/70 my-6 max-w-7xl mx-auto">
+
+  <!-- ---------- South Explorer (ซ้าย: เลือกจังหวัด / ขวา: รายละเอียด) ---------- -->
+  <header class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6" id="explorer">
+    <h1 class="text-3xl sm:text-4xl font-extrabold text-sky-700 tracking-tight">ภาคใต้ของไทย</h1>
+    <p class="text-slate-600 mt-1">เลือกจังหวัดทางซ้ายเพื่อดูข้อมูลและภาพไฮไลต์</p>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Left: Province list -->
+      <aside class="lg:col-span-5">
+        <div class="sticky top-4 space-y-4">
+          <div class="bg-white/70 backdrop-blur border border-slate-200 rounded-2xl p-4 shadow-sm">
+            <div class="flex items-center gap-2">
+              <input id="searchInput" type="text" placeholder="ค้นหาจังหวัด…"
+                     class="w-full rounded-xl border-slate-300 focus:border-sky-500 focus:ring-sky-500" />
+              <button id="clearSearch" class="px-3 py-2 text-sm rounded-xl border hover:bg-slate-50">ล้าง</button>
+            </div>
+          </div>
+
+          <div id="provinceList"
+               class="bg-white/70 backdrop-blur border border-slate-200 rounded-2xl p-2 shadow-sm max-h-[70vh] overflow-y-auto">
+            <!-- ปุ่มจังหวัดจะถูกเติมด้วย JS -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Detail card -->
+      <section class="lg:col-span-7">
+        <div id="detailCard" class="bg-white border border-slate-200 rounded-3xl shadow-md overflow-hidden">
+          <!-- รูป -->
+          <div class="relative h-64 sm:h-80 lg:h-96 bg-slate-100 img-fallback">
+            <img id="coverImg" alt="" class="w-full h-full object-cover" onerror="this.style.display='none'">
+            <div id="coverFallback"
+                 class="absolute inset-0 hidden items-center justify-center text-slate-500"><img src="img/สีม่วง สีเบจ น่ารัก สดใส ท่องเที่ยว เกาหลีใต้ Banner.png" alt="14 จังหวัดในภาคใต้" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a></div>
+          </div>
+
+          <!-- เนื้อหา -->
+          <div class="p-6 sm:p-8">
+            <div class="flex items-center justify-between gap-4">
+              <h2 id="title" class="text-2xl sm:text-3xl font-extrabold text-slate-800">—</h2>
+              <span class="shrink-0 rounded-full bg-fuchsia-600/10 text-fuchsia-700 text-xs font-semibold px-3 py-1">จังหวัด</span>
+            </div>
+            <div class="mt-3 h-1 w-12 bg-sky-500 rounded-full"></div>
+
+            <p id="desc" class="mt-4 text-slate-700 leading-7">—</p>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              <a id="moreLink" href="#" target="_blank"
+                 class="inline-flex items-center gap-2 rounded-full bg-fuchsia-600 text-white px-5 py-2.5 hover:bg-fuchsia-700 transition">
+                เพิ่มเติม
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              </a>
+              <button id="copyBtn"
+                      class="rounded-full border px-4 py-2 hover:bg-slate-50">คัดลอกข้อความ</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ---------- Gallery (ตัวอย่าง) ---------- -->
+  <section id="gallery" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+    <h3 class="text-2xl font-bold text-slate-800 mb-4">ภาพบรรยากาศ</h3>
+    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+      <a href="R1.html" class="bg-blue-200 rounded-xl shadow overflow-hidden flex items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+        <img src="img/สีม่วง สีเบจ น่ารัก สดใส ท่องเที่ยว เกาหลีใต้ Banner (1).png" alt="ตรัง" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a>
+      <a href="R2.html" class="bg-blue-200 rounded-xl shadow overflow-hidden flex items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+        <img src="img/สีม่วง สีเบจ น่ารัก สดใส ท่องเที่ยว เกาหลีใต้ Banner (2).png" alt="กระบี่" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a>
+      <a href="R3.html" class="bg-blue-200 rounded-xl shadow overflow-hidden flex items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+        <img src="img/สีม่วง สีเบจ น่ารัก สดใส ท่องเที่ยว เกาหลีใต้ Banner (3).png" alt="กระบี่" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a>
+      <a href="R4.html" class="bg-blue-200 rounded-xl shadow overflow-hidden flex items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+        <img src="img/สีม่วง สีเบจ น่ารัก สดใส ท่องเที่ยว เกาหลีใต้ Banner (4).png" alt="กระบี่" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a>
+      <a href="R5.html" class="bg-blue-200 rounded-xl shadow overflow-hidden flex items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+        <img src="img/สีม่วง สีเบจ น่ารัก สดใส ท่องเที่ยว เกาหลีใต้ Banner (5).png" alt="กระบี่" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a>
+      <a href="R6.html" class="bg-blue-200 rounded-xl shadow overflow-hidden flex items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+        <img src="img/1.png" alt="กระบี่" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a>
+      <a href="R7.html" class="bg-blue-200 rounded-xl shadow overflow-hidden flex items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+        <img src="img/2.png" alt="กระบี่" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a>
+      <a href="R8.html" class="bg-blue-200 rounded-xl shadow overflow-hidden flex items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+        <img src="img/3.png" alt="กระบี่" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a>
+      <a href="R9.html" class="bg-blue-200 rounded-xl shadow overflow-hidden flex items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+        <img src="img/4.png" alt="กระบี่" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a>
+      <a href="R10.html" class="bg-blue-200 rounded-xl shadow overflow-hidden flex items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+        <img src="img/5.png" alt="กระบี่" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a>
+      <a href="R11.html" class="bg-blue-200 rounded-xl shadow overflow-hidden flex items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+        <img src="img/6.png" alt="กระบี่" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a>
+      <a href="R12.html" class="bg-blue-200 rounded-xl shadow overflow-hidden flex items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+        <img src="img/7.png" alt="กระบี่" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a>
+      <a href="R13.html" class="bg-blue-200 rounded-xl shadow overflow-hidden flex items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+        <img src="img/8.png" alt="กระบี่" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a>
+      <a href="R14.html" class="bg-blue-200 rounded-xl shadow overflow-hidden flex items-center justify-center hover:-translate-y-1 transition-transform duration-300">
+        <img src="img/9.png" alt="กระบี่" class="w-full h-full object-cover rounded-xl transition-transform duration-300 hover:scale-105" />
+      </a>
+    </div>
+  </section>
+
+  <!-- ---------- Footer ---------- -->
+  <footer class="bg-gray-100 border-t border-gray-300 py-6">
+    <div class="flex flex-col items-center space-y-4">
+      <p class="text-gray-600 font-semibold tracking-wide">By AJ</p>
+      <div class="flex space-x-4">
+        <a href="https://www.facebook.com/oc.aj.2024/" target="_blank"
+           class="w-12 h-12 flex items-center justify-center bg-white border border-gray-300 rounded-xl 
+                  hover:shadow-lg hover:border-blue-400 transition duration-300">
+          <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/facebook.svg" 
+               class="w-6 h-6 opacity-70 hover:opacity-100" alt="Facebook">
+        </a>
+        <a href="mailto:loolook66@gmail.com"
+           class="w-12 h-12 flex items-center justify-center bg-white border border-gray-300 rounded-xl 
+                  hover:shadow-lg hover:border-red-400 transition duration-300">
+          <img src="https://cdn.jsdelivr.net/gh/simple-icons/simple-icons/icons/gmail.svg" 
+               class="w-6 h-6 opacity-70 hover:opacity-100" alt="Email">
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ---------- Scripts (เมนู + Explorer) ---------- -->
+  <script>
+    /* ===== เมนูซ้าย: เปิด/ปิด + ลากปุ่ม + ปัดบนมือถือ ===== */
+    const menuButton = document.getElementById('menuButton');
+    const sideMenu   = document.getElementById('sideMenu');
+    const overlay    = document.getElementById('overlay');
+    const menuLinks  = document.querySelectorAll('.menu-link');
+
+    function openMenu() {
+      sideMenu.classList.remove('-translate-x-full');
+      sideMenu.style.transform = '';
+      overlay.classList.remove('hidden');
+    }
+    function closeMenu() {
+      sideMenu.classList.add('-translate-x-full');
+      sideMenu.style.transform = '';
+      overlay.classList.add('hidden');
+    }
+
+    menuButton.addEventListener('click', () => {
+      if (menuButton.dragging) return;
+      sideMenu.classList.contains('-translate-x-full') ? openMenu() : closeMenu();
+    });
+    overlay.addEventListener('click', closeMenu);
+    menuLinks.forEach(link => link.addEventListener('click', closeMenu));
+
+    // ลากปุ่ม
+    let offsetX, offsetY, isDragging = false;
+    menuButton.addEventListener('mousedown', (e) => {
+      isDragging = true; menuButton.dragging = false;
+      offsetX = e.clientX - menuButton.offsetLeft;
+      offsetY = e.clientY - menuButton.offsetTop;
+      menuButton.style.transition = 'none';
+    });
+    document.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      menuButton.dragging = true;
+      menuButton.style.left = `${e.clientX - offsetX}px`;
+      menuButton.style.top  = `${e.clientY - offsetY}px`;
+    });
+    document.addEventListener('mouseup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+      setTimeout(() => (menuButton.dragging = false), 100);
+      menuButton.style.transition = 'all 0.3s ease';
+    });
+
+    // ปัดจากขอบซ้ายเพื่อเปิด / ปัดซ้ายบนเมนูเพื่อปิด
+    let touchStartX = 0, touchCurrentX = 0, touching = false;
+    const EDGE_SIZE = 24, OPEN_THRESHOLD = 60, MENU_WIDTH = 256;
+
+    document.addEventListener('touchstart', (e) => {
+      if (sideMenu.classList.contains('-translate-x-full') && e.touches[0].clientX <= EDGE_SIZE) {
+        touching = true; touchStartX = e.touches[0].clientX;
+        overlay.classList.remove('hidden'); sideMenu.style.transition = 'none';
+      }
+    });
+    document.addEventListener('touchmove', (e) => {
+      if (!touching) return;
+      touchCurrentX = e.touches[0].clientX;
+      const d = Math.min(Math.max(touchCurrentX - touchStartX, 0), MENU_WIDTH);
+      sideMenu.style.transform = `translateX(${-MENU_WIDTH + d}px)`;
+    });
+    document.addEventListener('touchend', () => {
+      if (!touching) return; touching = false; sideMenu.style.transition = '';
+      (touchCurrentX - touchStartX > OPEN_THRESHOLD) ? openMenu() : closeMenu();
+    });
+    sideMenu.addEventListener('touchstart', (e) => {
+      if (sideMenu.classList.contains('-translate-x-full')) return;
+      touching = true; touchStartX = e.touches[0].clientX; sideMenu.style.transition = 'none';
+    });
+    sideMenu.addEventListener('touchmove', (e) => {
+      if (!touching) return;
+      touchCurrentX = e.touches[0].clientX;
+      const d = Math.min(Math.max(touchCurrentX - touchStartX, -MENU_WIDTH), 0);
+      sideMenu.style.transform = `translateX(${d}px)`;
+    });
+    sideMenu.addEventListener('touchend', () => {
+      if (!touching) return; touching = false; sideMenu.style.transition = '';
+      (touchCurrentX - touchStartX < -OPEN_THRESHOLD) ? closeMenu() : openMenu();
+    });
+
+    /* ===== South Explorer ===== */
+    const PROVINCES = [
+      { key:"chumphon",   name:"ชุมพร",       img:"img/south/chumphon.jpg",   more:"https://th.wikipedia.org/wiki/ชุมพร",
+        desc:"ชุมพร ประตูสู่ภาคใต้ มีแนวชายฝั่งอ่าวไทยยาวและหมู่เกาะสวยน้ำใส เช่น เกาะละวะ–เกาะง่าม อาหารทะเลสดและกาแฟโรบัสต้าเป็นของเด่น เมืองเงียบสงบเหมาะกับการพักผ่อน." },
+      { key:"ranong",     name:"ระนอง",       img:"img/south/ranong.jpg",     more:"https://th.wikipedia.org/wiki/ระนอง",
+        desc:"ระนอง เมืองฝนแปดแดดสี่ โด่งดังเรื่องบ่อน้ำพุร้อน แช่สปาธรรมชาติ และหมู่เกาะพม่าใกล้ชายแดน น้ำทะเลใสทรงเสน่ห์." },
+      { key:"surat",      name:"สุราษฎร์ธานี", img:"img/south/surat.jpg",     more:"https://th.wikipedia.org/wiki/สุราษฎร์ธานี",
+        desc:"สุราษฎร์ธานี เมืองคนดี ศูนย์กลางท่องเที่ยวหมู่เกาะอ่าวไทย ได้แก่ เกาะสมุย เกาะพะงัน และเขื่อนรัชชประภา (เขาสก) วิวภูเขาหินปูนกลางน้ำงดงาม." },
+      { key:"nakhon",     name:"นครศรีธรรมราช", img:"img/south/nakhon.jpg",  more:"https://th.wikipedia.org/wiki/นครศรีธรรมราช",
+        desc:"นครศรีฯ เมืองเก่าแก่คู่คาบสมุทร มีวัดพระมหาธาตุฯ มรดกโลก และธรรมชาติทั้งเขา–ทะเล อาหารพื้นถิ่นรสเข้มถึงเครื่อง." },
+      { key:"phatthalung",name:"พัทลุง",      img:"img/south/phatthalung.jpg", more:"https://th.wikipedia.org/wiki/พัทลุง",
+        desc:"พัทลุง เมืองหนังตะลุงและมโนราห์ โดดเด่นด้วยทะเลน้อย–ทะเลสาบสงขลา ฝูงนกน้ำและทุ่งบัวแดงยามรุ่งสาง." },
+      { key:"songkhla",   name:"สงขลา",       img:"img/south/songkhla.jpg",   more:"https://th.wikipedia.org/wiki/สงขลา",
+        desc:"สงขลา เมืองสองทะเล มีหาดสมิหลา นางเงือก และย่านเมืองเก่าสงขลา–นครใน บ้านไม้จีนโปรตุเกสคาแรคเตอร์จัดจ้าน." },
+      { key:"pattani",    name:"ปัตตานี",     img:"img/south/pattani.jpg",    more:"https://th.wikipedia.org/wiki/ปัตตานี",
+        desc:"ปัตตานี เมืองสีสันอิสลามมลายู มีมัสยิดกรือเซะ–ปัตตานีดารุสสลาม และธรรมชาติสวยอย่างหาดรามัญ อาหารหอมเครื่องเทศ." },
+      { key:"yala",       name:"ยะลา",        img:"img/south/yala.jpg",       more:"https://th.wikipedia.org/wiki/ยะลา",
+        desc:"ยะลา เมืองในหุบเขาอากาศเย็นกว่าพื้นที่รอบ มีอุโมงค์ปิยะมิตร น้ำตกชีโต๊ะ และสวนผลไม้มากมาย." },
+      { key:"narathiwat", name:"นราธิวาส",    img:"img/south/narathiwat.jpg", more:"https://th.wikipedia.org/wiki/นราธิวาส",
+        desc:"นราธิวาส เงียบสงบติดชายแดนมาเลเซีย มีหาดนราทัศน์ ป่าพรุโต๊ะแดง และวัฒนธรรมมลายูพื้นเมืองเข้มข้น." },
+      { key:"krabi",      name:"กระบี่",      img:"img/south/krabi.jpg",      more:"https://th.wikipedia.org/wiki/กระบี่",
+        desc:"กระบี่ เมืองทะเลสีมรกต เขาหินปูนตระหง่าน เกาะพีพี–ห้อง–ไผ่ เป็นไฮไลต์ระดับโลก น้ำใสและชายหาดขาวละเอียด." },
+      { key:"phangnga",   name:"พังงา",       img:"img/south/phangnga.jpg",   more:"https://th.wikipedia.org/wiki/พังงา",
+        desc:"พังงา อ่าวพังงาและเขาตาปูคือแลนด์มาร์ก ถ้ำ–เกาะหินปูนรูปทรงแปลกตา และทะเลสาบกลางภูเขาอันซีน." },
+      { key:"phuket",     name:"ภูเก็ต",      img:"img/south/phuket.jpg",     more:"https://th.wikipedia.org/wiki/ภูเก็ต",
+        desc:"ภูเก็ต ไข่มุกอันดามัน เมืองท่องเที่ยวระดับสากล หาดป่าตอง–กะตะ–กะรน และย่านเมืองเก่าชิโน–โปรตุกีสสุดคลาสสิก." },
+      { key:"trang",      name:"ตรัง",        img:"img/south/trang.jpg",      more:"https://th.wikipedia.org/wiki/ตรัง",
+        desc:"ตรัง เมืองหมูย่าง–เค้กอร่อย เกาะกระดาน–มุก–เชือก น้ำทะเลใส เข้าถ้ำมรกตชมแสงทะลุโพรงอันมีชื่อ." },
+      { key:"satun",      name:"สตูล",        img:"img/south/satun.jpg",      more:"https://th.wikipedia.org/wiki/สตูล",
+        desc:"สตูล อุทยานธรณีโลก หาดทรายขาวเนียน เกาะหลีเป๊ะ–อาดัง–ราวี ใต้น้ำปะการังสวยสะกดใจ." }
+    ];
+
+    const listEl   = document.getElementById('provinceList');
+    const searchEl = document.getElementById('searchInput');
+    const clearEl  = document.getElementById('clearSearch');
+
+    const coverImg = document.getElementById('coverImg');
+    const coverFallback = document.getElementById('coverFallback');
+    const titleEl  = document.getElementById('title');
+    const descEl   = document.getElementById('desc');
+    const moreLink = document.getElementById('moreLink');
+    const card     = document.getElementById('detailCard');
+
+    function renderList(filterText = "") {
+      const q = filterText.trim().toLowerCase();
+      listEl.innerHTML = "";
+      PROVINCES.filter(p => p.name.toLowerCase().includes(q)).forEach(p => {
+        const btn = document.createElement('button');
+        btn.className = "pill w-full text-left px-4 py-3 rounded-xl hover:bg-sky-50 focus:bg-sky-50 focus:outline-none " +
+                        "data-[active=true]:bg-sky-600 data-[active=true]:text-white";
+        btn.textContent = p.name;
+        btn.setAttribute('data-key', p.key);
+        btn.onclick = () => selectProvince(p.key);
+        listEl.appendChild(btn);
+      });
+      if (!listEl.children.length) {
+        const msg = document.createElement('p');
+        msg.className = "px-4 py-6 text-slate-500";
+        msg.textContent = "ไม่พบจังหวัดที่ค้นหา";
+        listEl.appendChild(msg);
+      }
+    }
+
+    let currentKey = null;
+    function selectProvince(key) {
+      const data = PROVINCES.find(p => p.key === key);
+      if (!data) return;
+
+      // active state
+      [...listEl.querySelectorAll('button')].forEach(b => {
+        b.dataset.active = (b.getAttribute('data-key') === key) ? "true" : "false";
+      });
+
+      // ข้อมูล
+      titleEl.textContent = data.name;
+      descEl.textContent  = data.desc;
+      moreLink.href       = data.more;
+
+      // รูป & fallback
+      coverImg.style.display = "block";
+      coverFallback.classList.add('hidden');
+      coverImg.src = data.img;
+      coverImg.onerror = () => { coverImg.style.display = "none"; coverFallback.classList.remove('hidden'); };
+
+      // เอฟเฟกต์เข้า
+      card.classList.add('fade-enter');
+      requestAnimationFrame(() => {
+        card.classList.add('fade-enter-active'); card.classList.remove('fade-enter');
+        setTimeout(() => card.classList.remove('fade-enter-active'), 350);
+      });
+
+      currentKey = key;
+      history.replaceState(null, "", `#${key}`);
+    }
+
+    // ค้นหา / ล้าง
+    searchEl.addEventListener('input', (e) => renderList(e.target.value));
+    clearEl.addEventListener('click', () => { searchEl.value = ""; renderList(""); });
+
+    // คัดลอก
+    document.getElementById('copyBtn').addEventListener('click', async () => {
+      const text = `จังหวัด${titleEl.textContent}\n\n${descEl.textContent}`;
+      try { await navigator.clipboard.writeText(text); alert("คัดลอกข้อมูลแล้ว"); }
+      catch { alert("เบราว์เซอร์ไม่อนุญาตให้คัดลอกอัตโนมัติ"); }
+    });
+
+    // เริ่มต้น
+    renderList();
+    const initKey = location.hash?.replace('#','') || "chumphon";
+    selectProvince(initKey);
+  </script>
+
+</body>
+</html>
